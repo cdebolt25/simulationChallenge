@@ -554,3 +554,20 @@ if prob_loss_100 > 0.5:
 else:
     print("Mixed: Many paths do fine, but the downside risk remains material.")
 ```
+
+## Probability Account > $1,000 at Age 55 (from 100 sims)
+
+```{python}
+#| label: probability-greater-than-1000
+# Use finals_100 from the previous section if available; otherwise, recompute
+try:
+    finals_source = finals_100
+except NameError:
+    hs_tmp = HundredSimulations(num_paths=100, initial_balance=INITIAL_BALANCE, years=YEARS, heads_return=HEADS_RETURN, tails_return=TAILS_RETURN, prob_heads=PROBABILITY_HEADS)
+    finals_source = hs_tmp.run(seed=123)
+
+p_gt_1000 = (finals_source > INITIAL_BALANCE).mean()
+count_gt_1000 = int((finals_source > INITIAL_BALANCE).sum())
+print("📈 Probability account > $1,000 at age 55 (100 sims):")
+print(f"{count_gt_1000}/100 = {p_gt_1000:.1%}")
+```
