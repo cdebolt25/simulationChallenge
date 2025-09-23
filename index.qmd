@@ -437,3 +437,60 @@ print(f"Difference from theoretical: ${abs(expected_value_1_flip - simulated_exp
 
 - **Expected value**: Positive. The arithmetic expected return is about +5% per year, and for one flip the expected value is $1,050 on a $1,000 starting balance.
 - **Typical ending balance**: Less than $1,000. Despite the positive expected value, the median final balance is about $206 and there’s a 71.1% probability of losing money.
+
+## Single Simulation
+
+```{python}
+#| label: single-simulation
+# Simulate a single investment path and plot using OO matplotlib
+class SinglePathSimulator:
+    def __init__(self, initial_balance, years, heads_return, tails_return, prob_heads, start_age):
+        self.initial_balance = initial_balance
+        self.years = years
+        self.heads_return = heads_return
+        self.tails_return = tails_return
+        self.prob_heads = prob_heads
+        self.start_age = start_age
+        self.end_age = start_age + years
+
+    def run(self, seed=None):
+        if seed is not None:
+            np.random.seed(seed)
+        balance = self.initial_balance
+        path = [balance]
+        for _ in range(self.years):
+            if np.random.random() < self.prob_heads:
+                balance *= (1 + self.heads_return)
+            else:
+                balance *= (1 + self.tails_return)
+            path.append(balance)
+        ages = list(range(self.start_age, self.end_age + 1))
+        return ages, path
+
+    def plot(self, ages, path):
+        fig, ax = plt.subplots(figsize=(9, 5))
+        ax.plot(ages, path, color='steelblue', linewidth=2, label='Single Simulation Path')
+        ax.axhline(self.initial_balance, color='orange', linestyle='--', linewidth=1.5, label=f'Initial: ${self.initial_balance:,}')
+        ax.set_xlabel('Age')
+        ax.set_ylabel('Balance ($)')
+        ax.set_title('Single Simulation of Account Balance Over Time')
+        ax.set_yscale('log')
+        ax.legend()
+        plt.tight_layout()
+        return fig, ax
+
+# Run a single path (fixed seed for reproducibility)
+sim = SinglePathSimulator(INITIAL_BALANCE, YEARS, HEADS_RETURN, TAILS_RETURN, PROBABILITY_HEADS, START_AGE)
+ages, path = sim.run(seed=7)
+fig, ax = sim.plot(ages, path)
+plt.show()
+
+# Comment on result
+final_balance_single = path[-1]
+print("\n📝 Single Simulation Commentary:")
+print(f"Start: ${INITIAL_BALANCE:,}  →  End at age {END_AGE}: ${final_balance_single:,.2f}")
+if final_balance_single > INITIAL_BALANCE:
+    print("This path happened to grow, but note the high volatility and luck involved.")
+else:
+    print("This path ended below the starting value, illustrating the downside risk.")
+```
