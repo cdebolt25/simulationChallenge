@@ -494,3 +494,63 @@ if final_balance_single > INITIAL_BALANCE:
 else:
     print("This path ended below the starting value, illustrating the downside risk.")
 ```
+
+## 100 Simulations: Distribution at Age 55
+
+```{python}
+#| label: hundred-simulations
+# Run 100 simulations and plot distribution of balances at age 55 (OO matplotlib)
+class HundredSimulations:
+    def __init__(self, num_paths, initial_balance, years, heads_return, tails_return, prob_heads):
+        self.num_paths = num_paths
+        self.initial_balance = initial_balance
+        self.years = years
+        self.heads_return = heads_return
+        self.tails_return = tails_return
+        self.prob_heads = prob_heads
+
+    def run(self, seed=None):
+        if seed is not None:
+            np.random.seed(seed)
+        finals = []
+        for _ in range(self.num_paths):
+            balance = self.initial_balance
+            for _ in range(self.years):
+                if np.random.random() < self.prob_heads:
+                    balance *= (1 + self.heads_return)
+                else:
+                    balance *= (1 + self.tails_return)
+            finals.append(balance)
+        return np.array(finals)
+
+    def plot_distribution(self, finals):
+        fig, ax = plt.subplots(figsize=(9, 5))
+        ax.hist(finals, bins=30, color='mediumpurple', alpha=0.75, edgecolor='black')
+        ax.axvline(np.median(finals), color='green', linestyle='--', linewidth=2, label=f"Median: ${np.median(finals):,.0f}")
+        ax.axvline(np.mean(finals), color='red', linestyle='--', linewidth=2, label=f"Mean: ${np.mean(finals):,.0f}")
+        ax.axvline(INITIAL_BALANCE, color='orange', linestyle='-', linewidth=2, label=f'Initial: ${INITIAL_BALANCE:,}')
+        ax.set_xscale('log')
+        ax.set_xlabel('Final Balance at Age 55 ($)')
+        ax.set_ylabel('Frequency (out of 100)')
+        ax.set_title('Distribution of Final Balances (100 Simulations)')
+        ax.legend()
+        plt.tight_layout()
+        return fig, ax
+
+# Execute and visualize
+hs = HundredSimulations(num_paths=100, initial_balance=INITIAL_BALANCE, years=YEARS, heads_return=HEADS_RETURN, tails_return=TAILS_RETURN, prob_heads=PROBABILITY_HEADS)
+finals_100 = hs.run(seed=123)
+fig, ax = hs.plot_distribution(finals_100)
+plt.show()
+
+# Comment on results
+median_100 = np.median(finals_100)
+mean_100 = np.mean(finals_100)
+prob_loss_100 = (finals_100 < INITIAL_BALANCE).mean()
+print("\n📝 100 Simulations Commentary:")
+print(f"Median: ${median_100:,.0f}, Mean: ${mean_100:,.0f}, P(Loss): {prob_loss_100:.1%}")
+if prob_loss_100 > 0.5:
+    print("Not happy: Most paths lose money by age 55 despite a few extreme winners driving up the mean.")
+else:
+    print("Mixed: Many paths do fine, but the downside risk remains material.")
+```
