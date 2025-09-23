@@ -427,3 +427,13 @@ print(f"Difference from theoretical: ${abs(expected_value_1_flip - simulated_exp
 
 *This analysis demonstrates the power of Monte Carlo simulation in understanding complex financial scenarios. While the mathematical expected value suggests this could be profitable, the simulation reveals the significant risks and variability that make this strategy unsuitable for most investors.*
 
+
+## Reflection Questions
+
+1. Is the expected value positive or negative?
+2. Based on this result, do you expect your account to be worth more or less than $1,000?
+
+### Answers
+
+- **Expected value**: Positive. The arithmetic expected return is about +5% per year, and for one flip the expected value is $1,050 on a $1,000 starting balance.
+- **Typical ending balance**: Less than $1,000. Despite the positive expected value, the median final balance is about $206 and there’s a 71.1% probability of losing money.
