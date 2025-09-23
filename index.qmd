@@ -1,15 +1,429 @@
 ---
-title: "Simulation Challenge"
-subtitle: "Generative Models and Monte Carlo Simulation"
+title: "The Coin Flip Investment Game"
+subtitle: "A Monte Carlo Analysis of High-Risk, High-Reward Investing"
 format:
   html: default
 execute:
-  echo: true
+  echo: false
   eval: true
+  warning: false
+  message: false
 ---
 
-# 🎲 Simulation Challenge - Monte Carlo Analysis
+# 🪙 The Coin Flip Investment Game
 
-## Challenge Overview
+## The Challenge
 
-**Your Mission:** Create a comprehensive Quarto document that simulates one or two investment strategies, analyzes the results, and demonstrates your ability to present counter-intuitive findings compellingly. Then render the document to HTML and deploy it via GitHub Pages from a new repository called "simulationChallenge."
+Imagine you're offered this investment opportunity: You start with $1,000 in a special account. Each year, a coin is flipped:
+- **Heads (50% chance)**: Your balance increases by 50%
+- **Tails (50% chance)**: Your balance decreases by 40%
+
+This continues annually until you turn 55, at which point you receive your final balance. 
+
+**The Question:** Is this a good investment strategy?
+
+Let's use Monte Carlo simulation to find out!
+
+```{python}
+#| label: setup
+#| echo: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from scipy import stats
+import warnings
+warnings.filterwarnings('ignore')
+
+# Set random seed for reproducibility
+np.random.seed(42)
+
+# Set up plotting style
+plt.style.use('seaborn-v0_8')
+sns.set_palette("husl")
+```
+
+## Simulation Parameters
+
+```{python}
+#| label: parameters
+# Investment parameters
+INITIAL_BALANCE = 1000
+HEADS_RETURN = 0.50  # 50% gain
+TAILS_RETURN = -0.40  # 40% loss
+PROBABILITY_HEADS = 0.5
+
+# Time parameters (assuming you start at age 25)
+START_AGE = 25
+END_AGE = 55
+YEARS = END_AGE - START_AGE
+
+# Simulation parameters
+NUM_SIMULATIONS = 10000
+
+print(f"Starting balance: ${INITIAL_BALANCE:,}")
+print(f"Investment period: {YEARS} years ({START_AGE} to {END_AGE})")
+print(f"Number of simulations: {NUM_SIMULATIONS:,}")
+print(f"Expected return per year: {PROBABILITY_HEADS * HEADS_RETURN + (1-PROBABILITY_HEADS) * TAILS_RETURN:.1%}")
+```
+
+## The Mathematical Reality
+
+Before running simulations, let's calculate the expected outcome mathematically:
+
+```{python}
+#| label: math-analysis
+# Calculate expected return per year
+expected_return_per_year = PROBABILITY_HEADS * HEADS_RETURN + (1-PROBABILITY_HEADS) * TAILS_RETURN
+
+# Calculate expected final balance
+expected_final_balance = INITIAL_BALANCE * ((1 + expected_return_per_year) ** YEARS)
+
+# Calculate geometric mean return (more realistic for compound growth)
+geometric_mean_return = (1 + HEADS_RETURN) ** PROBABILITY_HEADS * (1 + TAILS_RETURN) ** (1-PROBABILITY_HEADS) - 1
+geometric_final_balance = INITIAL_BALANCE * ((1 + geometric_mean_return) ** YEARS)
+
+print("📊 Mathematical Analysis:")
+print(f"Expected return per year: {expected_return_per_year:.1%}")
+print(f"Expected final balance (arithmetic): ${expected_final_balance:,.2f}")
+print(f"Geometric mean return per year: {geometric_mean_return:.1%}")
+print(f"Expected final balance (geometric): ${geometric_final_balance:,.2f}")
+print(f"Total return over {YEARS} years: {(geometric_final_balance/INITIAL_BALANCE - 1):.1%}")
+```
+
+## Monte Carlo Simulation
+
+Now let's run 10,000 simulations to see the distribution of possible outcomes:
+
+```{python}
+#| label: simulation
+def simulate_investment(initial_balance, years, heads_return, tails_return, prob_heads):
+    """Simulate one investment scenario"""
+    balance = initial_balance
+    
+    for year in range(years):
+        # Flip coin
+        if np.random.random() < prob_heads:
+            # Heads: gain
+            balance *= (1 + heads_return)
+        else:
+            # Tails: loss
+            balance *= (1 + tails_return)
+    
+    return balance
+
+# Run simulations
+results = []
+for i in range(NUM_SIMULATIONS):
+    final_balance = simulate_investment(INITIAL_BALANCE, YEARS, HEADS_RETURN, TAILS_RETURN, PROBABILITY_HEADS)
+    results.append(final_balance)
+
+results = np.array(results)
+
+# Calculate statistics
+mean_final = np.mean(results)
+median_final = np.median(results)
+std_final = np.std(results)
+min_final = np.min(results)
+max_final = np.max(results)
+
+print("🎯 Simulation Results:")
+print(f"Mean final balance: ${mean_final:,.2f}")
+print(f"Median final balance: ${median_final:,.2f}")
+print(f"Standard deviation: ${std_final:,.2f}")
+print(f"Minimum final balance: ${min_final:,.2f}")
+print(f"Maximum final balance: ${max_final:,.2f}")
+print(f"Probability of losing money: {(results < INITIAL_BALANCE).mean():.1%}")
+print(f"Probability of ending with >$10,000: {(results > 10000).mean():.1%}")
+```
+
+## Visualizing the Results
+
+```{python}
+#| label: visualizations
+fig, axes = plt.subplots(2, 2, figsize=(15, 12))
+
+# 1. Distribution of final balances
+axes[0,0].hist(results, bins=50, alpha=0.7, color='skyblue', edgecolor='black')
+axes[0,0].axvline(mean_final, color='red', linestyle='--', linewidth=2, label=f'Mean: ${mean_final:,.0f}')
+axes[0,0].axvline(median_final, color='green', linestyle='--', linewidth=2, label=f'Median: ${median_final:,.0f}')
+axes[0,0].axvline(INITIAL_BALANCE, color='orange', linestyle='-', linewidth=2, label=f'Initial: ${INITIAL_BALANCE:,}')
+axes[0,0].set_xlabel('Final Balance ($)')
+axes[0,0].set_ylabel('Frequency')
+axes[0,0].set_title('Distribution of Final Balances')
+axes[0,0].legend()
+axes[0,0].set_xscale('log')
+
+# 2. Cumulative probability
+sorted_results = np.sort(results)
+cumulative_prob = np.arange(1, len(sorted_results) + 1) / len(sorted_results)
+axes[0,1].plot(sorted_results, cumulative_prob, linewidth=2, color='purple')
+axes[0,1].axhline(0.5, color='red', linestyle='--', alpha=0.7, label='50th percentile')
+axes[0,1].axhline(0.25, color='orange', linestyle='--', alpha=0.7, label='25th percentile')
+axes[0,1].axhline(0.75, color='orange', linestyle='--', alpha=0.7, label='75th percentile')
+axes[0,1].set_xlabel('Final Balance ($)')
+axes[0,1].set_ylabel('Cumulative Probability')
+axes[0,1].set_title('Cumulative Distribution Function')
+axes[0,1].legend()
+axes[0,1].set_xscale('log')
+
+# 3. Year-by-year evolution (sample paths)
+axes[1,0].set_title('Sample Investment Paths (First 100 Simulations)')
+for i in range(min(100, NUM_SIMULATIONS)):
+    balance = INITIAL_BALANCE
+    path = [balance]
+    for year in range(YEARS):
+        if np.random.random() < PROBABILITY_HEADS:
+            balance *= (1 + HEADS_RETURN)
+        else:
+            balance *= (1 + TAILS_RETURN)
+        path.append(balance)
+    axes[1,0].plot(range(START_AGE, END_AGE + 1), path, alpha=0.3, linewidth=0.5)
+
+# Add mean path
+mean_path = [INITIAL_BALANCE]
+for year in range(YEARS):
+    mean_path.append(mean_path[-1] * (1 + expected_return_per_year))
+axes[1,0].plot(range(START_AGE, END_AGE + 1), mean_path, color='red', linewidth=3, label='Expected Path')
+axes[1,0].set_xlabel('Age')
+axes[1,0].set_ylabel('Balance ($)')
+axes[1,0].legend()
+axes[1,0].set_yscale('log')
+
+# 4. Risk vs Return analysis
+percentiles = [1, 5, 10, 25, 50, 75, 90, 95, 99]
+percentile_values = [np.percentile(results, p) for p in percentiles]
+
+axes[1,1].bar(range(len(percentiles)), percentile_values, color='lightcoral', alpha=0.7)
+axes[1,1].set_xticks(range(len(percentiles)))
+axes[1,1].set_xticklabels([f'{p}th' for p in percentiles])
+axes[1,1].set_ylabel('Final Balance ($)')
+axes[1,1].set_title('Balance by Percentile')
+axes[1,1].axhline(INITIAL_BALANCE, color='orange', linestyle='--', linewidth=2, label='Initial Investment')
+axes[1,1].legend()
+
+plt.tight_layout()
+plt.show()
+```
+
+## Key Insights and Counter-Intuitive Findings
+
+```{python}
+#| label: insights
+# Calculate key statistics
+prob_lose_money = (results < INITIAL_BALANCE).mean()
+prob_double_money = (results > 2 * INITIAL_BALANCE).mean()
+prob_10x_money = (results > 10 * INITIAL_BALANCE).mean()
+prob_lose_90_percent = (results < 0.1 * INITIAL_BALANCE).mean()
+
+# Calculate Value at Risk (VaR)
+var_5 = np.percentile(results, 5)
+var_1 = np.percentile(results, 1)
+
+print("🔍 Key Insights:")
+print("=" * 50)
+print(f"📉 Probability of losing money: {prob_lose_money:.1%}")
+print(f"📈 Probability of doubling your money: {prob_double_money:.1%}")
+print(f"🚀 Probability of 10x return: {prob_10x_money:.1%}")
+print(f"💸 Probability of losing 90%+: {prob_lose_90_percent:.1%}")
+print(f"⚠️  5% Value at Risk: ${var_5:,.2f}")
+print(f"⚠️  1% Value at Risk: ${var_1:,.2f}")
+print()
+print("🎯 The Counter-Intuitive Truth:")
+print("Despite a positive expected return of 5% per year, this strategy")
+print("has a significant chance of losing money due to the asymmetric")
+print("nature of gains and losses in compound growth!")
+```
+
+## Comparison with Conservative Alternative
+
+Let's compare this high-risk strategy with a conservative 5% annual return:
+
+```{python}
+#| label: comparison
+# Conservative alternative: 5% annual return
+conservative_return = 0.05
+conservative_final = INITIAL_BALANCE * ((1 + conservative_return) ** YEARS)
+
+# Calculate how many simulations beat conservative strategy
+beat_conservative = (results > conservative_final).mean()
+
+print("📊 Strategy Comparison:")
+print("=" * 40)
+print(f"Coin Flip Strategy:")
+print(f"  Mean final balance: ${mean_final:,.2f}")
+print(f"  Median final balance: ${median_final:,.2f}")
+print(f"  Probability of beating 5% return: {beat_conservative:.1%}")
+print()
+print(f"Conservative 5% Strategy:")
+print(f"  Guaranteed final balance: ${conservative_final:,.2f}")
+print()
+print("🤔 The Trade-off:")
+print("The coin flip strategy offers higher potential returns but")
+print("comes with significant downside risk. Most investors would")
+print("prefer the certainty of the conservative approach.")
+```
+
+## Risk Analysis
+
+```{python}
+#| label: risk-analysis
+# Calculate Sharpe ratio (simplified)
+risk_free_rate = 0.03  # 3% risk-free rate
+excess_return = (mean_final / INITIAL_BALANCE) ** (1/YEARS) - 1 - risk_free_rate
+sharpe_ratio = excess_return / (std_final / mean_final)
+
+# Calculate maximum drawdown scenarios
+max_drawdowns = []
+for i in range(1000):  # Sample of simulations
+    balance = INITIAL_BALANCE
+    max_balance = balance
+    max_dd = 0
+    
+    for year in range(YEARS):
+        if np.random.random() < PROBABILITY_HEADS:
+            balance *= (1 + HEADS_RETURN)
+        else:
+            balance *= (1 + TAILS_RETURN)
+        
+        max_balance = max(max_balance, balance)
+        drawdown = (max_balance - balance) / max_balance
+        max_dd = max(max_dd, drawdown)
+    
+    max_drawdowns.append(max_dd)
+
+avg_max_drawdown = np.mean(max_drawdowns)
+
+print("⚠️ Risk Analysis:")
+print("=" * 30)
+print(f"Sharpe Ratio: {sharpe_ratio:.2f}")
+print(f"Average Maximum Drawdown: {avg_max_drawdown:.1%}")
+print(f"Volatility (CV): {std_final/mean_final:.1%}")
+print()
+print("📋 Risk Assessment:")
+if sharpe_ratio < 0.5:
+    print("❌ Poor risk-adjusted returns")
+elif sharpe_ratio < 1.0:
+    print("⚠️ Moderate risk-adjusted returns")
+else:
+    print("✅ Good risk-adjusted returns")
+```
+
+## Conclusion
+
+```{python}
+#| label: conclusion
+print("🎯 Final Verdict:")
+print("=" * 50)
+print()
+print("The coin flip investment game demonstrates several important")
+print("principles of finance and probability:")
+print()
+print("1. 📊 Expected Value vs. Reality:")
+print("   While the expected return is positive, the actual outcomes")
+print("   are highly variable due to compound effects.")
+print()
+print("2. 🎲 The Power of Asymmetry:")
+print("   Even with equal probabilities, the asymmetric returns")
+print("   (50% gain vs 40% loss) create a geometric mean that's")
+print("   different from the arithmetic mean.")
+print()
+print("3. ⚠️ Risk vs. Reward:")
+print("   This strategy offers high potential returns but comes with")
+print("   significant downside risk that most investors would find")
+print("   unacceptable.")
+print()
+print("4. 🧠 Behavioral Finance:")
+print("   The psychological impact of large losses often outweighs")
+print("   the mathematical benefits of higher expected returns.")
+print()
+print("💡 Key Takeaway:")
+print("Mathematical optimization doesn't always align with practical")
+print("investment wisdom. Diversification and risk management are")
+print("crucial for long-term wealth building.")
+```
+
+## Interactive Analysis
+
+```{python}
+#| label: interactive
+# Create summary statistics table
+summary_stats = pd.DataFrame({
+    'Metric': [
+        'Initial Investment',
+        'Expected Final Balance',
+        'Median Final Balance', 
+        'Best Case (99th percentile)',
+        'Worst Case (1st percentile)',
+        'Probability of Loss',
+        'Probability of 2x Return',
+        'Probability of 10x Return'
+    ],
+    'Value': [
+        f'${INITIAL_BALANCE:,}',
+        f'${mean_final:,.0f}',
+        f'${median_final:,.0f}',
+        f'${np.percentile(results, 99):,.0f}',
+        f'${np.percentile(results, 1):,.0f}',
+        f'{prob_lose_money:.1%}',
+        f'{prob_double_money:.1%}',
+        f'{prob_10x_money:.1%}'
+    ]
+})
+
+print("📋 Summary Statistics:")
+print(summary_stats.to_string(index=False))
+```
+
+## Expected Value After 1 Coin Flip
+
+Let's verify the expected value calculation for a single coin flip:
+
+```{python}
+#| label: single-flip-expected-value
+print("🎯 Expected Value After 1 Coin Flip:")
+print("=" * 45)
+
+# Calculate expected value after 1 flip
+prob_heads = 0.5
+prob_tails = 0.5
+heads_return = 0.50  # 50% gain
+tails_return = -0.40  # 40% loss
+
+# Balance after heads
+balance_heads = INITIAL_BALANCE * (1 + heads_return)
+# Balance after tails  
+balance_tails = INITIAL_BALANCE * (1 + tails_return)
+
+# Expected value calculation
+expected_value_1_flip = prob_heads * balance_heads + prob_tails * balance_tails
+
+print(f"Initial balance: ${INITIAL_BALANCE:,}")
+print(f"Balance after heads (50% gain): ${balance_heads:,}")
+print(f"Balance after tails (40% loss): ${balance_tails:,}")
+print()
+print(f"Expected value = 0.5 × ${balance_heads:,} + 0.5 × ${balance_tails:,}")
+print(f"Expected value = ${prob_heads * balance_heads:,.0f} + ${prob_tails * balance_tails:,.0f}")
+print(f"Expected value = ${expected_value_1_flip:,.0f}")
+print()
+print(f"Expected return per flip: {(expected_value_1_flip/INITIAL_BALANCE - 1):.1%}")
+
+# Verify with simulation
+print("\n🎲 Verification with 10,000 single-flip simulations:")
+single_flip_results = []
+for i in range(10000):
+    if np.random.random() < prob_heads:
+        result = INITIAL_BALANCE * (1 + heads_return)
+    else:
+        result = INITIAL_BALANCE * (1 + tails_return)
+    single_flip_results.append(result)
+
+simulated_expected = np.mean(single_flip_results)
+print(f"Simulated expected value: ${simulated_expected:,.2f}")
+print(f"Difference from theoretical: ${abs(expected_value_1_flip - simulated_expected):.2f}")
+```
+
+
+
+*This analysis demonstrates the power of Monte Carlo simulation in understanding complex financial scenarios. While the mathematical expected value suggests this could be profitable, the simulation reveals the significant risks and variability that make this strategy unsuitable for most investors.*
+

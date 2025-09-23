@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Simulation Challenge</title>
+<title>The Coin Flip Investment Game</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -47,8 +47,8 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Simulation Challenge</h1>
-<p class="subtitle lead">Generative Models and Monte Carlo Simulation</p>
+<h1 class="title">The Coin Flip Investment Game</h1>
+<p class="subtitle lead">A Monte Carlo Analysis of High-Risk, High-Reward Investing</p>
 </div>
 
 
@@ -65,11 +65,200 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="simulation-challenge---monte-carlo-analysis" class="level1">
-<h1>🎲 Simulation Challenge - Monte Carlo Analysis</h1>
-<section id="challenge-overview" class="level2">
-<h2 class="anchored" data-anchor-id="challenge-overview">Challenge Overview</h2>
-<p><strong>Your Mission:</strong> Create a comprehensive Quarto document that simulates one or two investment strategies, analyzes the results, and demonstrates your ability to present counter-intuitive findings compellingly. Then render the document to HTML and deploy it via GitHub Pages from a new repository called “simulationChallenge.”</p>
+<section id="the-coin-flip-investment-game" class="level1">
+<h1>🪙 The Coin Flip Investment Game</h1>
+<section id="the-challenge" class="level2">
+<h2 class="anchored" data-anchor-id="the-challenge">The Challenge</h2>
+<p>Imagine you’re offered this investment opportunity: You start with $1,000 in a special account. Each year, a coin is flipped: - <strong>Heads (50% chance)</strong>: Your balance increases by 50% - <strong>Tails (50% chance)</strong>: Your balance decreases by 40%</p>
+<p>This continues annually until you turn 55, at which point you receive your final balance.</p>
+<p><strong>The Question:</strong> Is this a good investment strategy?</p>
+<p>Let’s use Monte Carlo simulation to find out!</p>
+</section>
+<section id="simulation-parameters" class="level2">
+<h2 class="anchored" data-anchor-id="simulation-parameters">Simulation Parameters</h2>
+<div id="parameters" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-stdout">
+<pre><code>Starting balance: $1,000
+Investment period: 30 years (25 to 55)
+Number of simulations: 10,000
+Expected return per year: 5.0%</code></pre>
+</div>
+</div>
+</section>
+<section id="the-mathematical-reality" class="level2">
+<h2 class="anchored" data-anchor-id="the-mathematical-reality">The Mathematical Reality</h2>
+<p>Before running simulations, let’s calculate the expected outcome mathematically:</p>
+<div id="math-analysis" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-stdout">
+<pre><code>📊 Mathematical Analysis:
+Expected return per year: 5.0%
+Expected final balance (arithmetic): $4,321.94
+Geometric mean return per year: -5.1%
+Expected final balance (geometric): $205.89
+Total return over 30 years: -79.4%</code></pre>
+</div>
+</div>
+</section>
+<section id="monte-carlo-simulation" class="level2">
+<h2 class="anchored" data-anchor-id="monte-carlo-simulation">Monte Carlo Simulation</h2>
+<p>Now let’s run 10,000 simulations to see the distribution of possible outcomes:</p>
+<div id="simulation" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-stdout">
+<pre><code>🎯 Simulation Results:
+Mean final balance: $3,834.27
+Median final balance: $205.89
+Standard deviation: $35,154.50
+Minimum final balance: $0.02
+Maximum final balance: $1,963,530.85
+Probability of losing money: 71.1%
+Probability of ending with &gt;$10,000: 4.7%</code></pre>
+</div>
+</div>
+</section>
+<section id="visualizing-the-results" class="level2">
+<h2 class="anchored" data-anchor-id="visualizing-the-results">Visualizing the Results</h2>
+<div id="cell-visualizations" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/visualizations-output-1.png" id="visualizations" width="1430" height="1142" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="key-insights-and-counter-intuitive-findings" class="level2">
+<h2 class="anchored" data-anchor-id="key-insights-and-counter-intuitive-findings">Key Insights and Counter-Intuitive Findings</h2>
+<div id="insights" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-stdout">
+<pre><code>🔍 Key Insights:
+==================================================
+📉 Probability of losing money: 71.1%
+📈 Probability of doubling your money: 17.8%
+🚀 Probability of 10x return: 4.7%
+💸 Probability of losing 90%+: 43.1%
+⚠️  5% Value at Risk: $2.11
+⚠️  1% Value at Risk: $0.84
+
+🎯 The Counter-Intuitive Truth:
+Despite a positive expected return of 5% per year, this strategy
+has a significant chance of losing money due to the asymmetric
+nature of gains and losses in compound growth!</code></pre>
+</div>
+</div>
+</section>
+<section id="comparison-with-conservative-alternative" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-with-conservative-alternative">Comparison with Conservative Alternative</h2>
+<p>Let’s compare this high-risk strategy with a conservative 5% annual return:</p>
+<div id="comparison" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-stdout">
+<pre><code>📊 Strategy Comparison:
+========================================
+Coin Flip Strategy:
+  Mean final balance: $3,834.27
+  Median final balance: $205.89
+  Probability of beating 5% return: 9.6%
+
+Conservative 5% Strategy:
+  Guaranteed final balance: $4,321.94
+
+🤔 The Trade-off:
+The coin flip strategy offers higher potential returns but
+comes with significant downside risk. Most investors would
+prefer the certainty of the conservative approach.</code></pre>
+</div>
+</div>
+</section>
+<section id="risk-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="risk-analysis">Risk Analysis</h2>
+<div id="risk-analysis" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-stdout">
+<pre><code>⚠️ Risk Analysis:
+==============================
+Sharpe Ratio: 0.00
+Average Maximum Drawdown: 92.9%
+Volatility (CV): 916.8%
+
+📋 Risk Assessment:
+❌ Poor risk-adjusted returns</code></pre>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<div id="conclusion" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-stdout">
+<pre><code>🎯 Final Verdict:
+==================================================
+
+The coin flip investment game demonstrates several important
+principles of finance and probability:
+
+1. 📊 Expected Value vs. Reality:
+   While the expected return is positive, the actual outcomes
+   are highly variable due to compound effects.
+
+2. 🎲 The Power of Asymmetry:
+   Even with equal probabilities, the asymmetric returns
+   (50% gain vs 40% loss) create a geometric mean that's
+   different from the arithmetic mean.
+
+3. ⚠️ Risk vs. Reward:
+   This strategy offers high potential returns but comes with
+   significant downside risk that most investors would find
+   unacceptable.
+
+4. 🧠 Behavioral Finance:
+   The psychological impact of large losses often outweighs
+   the mathematical benefits of higher expected returns.
+
+💡 Key Takeaway:
+Mathematical optimization doesn't always align with practical
+investment wisdom. Diversification and risk management are
+crucial for long-term wealth building.</code></pre>
+</div>
+</div>
+</section>
+<section id="interactive-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="interactive-analysis">Interactive Analysis</h2>
+<div id="interactive" class="cell" data-execution_count="10">
+<div class="cell-output cell-output-stdout">
+<pre><code>📋 Summary Statistics:
+                     Metric   Value
+         Initial Investment  $1,000
+     Expected Final Balance  $3,834
+       Median Final Balance    $206
+Best Case (99th percentile) $50,266
+Worst Case (1st percentile)      $1
+        Probability of Loss   71.1%
+   Probability of 2x Return   17.8%
+  Probability of 10x Return    4.7%</code></pre>
+</div>
+</div>
+</section>
+<section id="expected-value-after-1-coin-flip" class="level2">
+<h2 class="anchored" data-anchor-id="expected-value-after-1-coin-flip">Expected Value After 1 Coin Flip</h2>
+<p>Let’s verify the expected value calculation for a single coin flip:</p>
+<div id="single-flip-expected-value" class="cell" data-execution_count="11">
+<div class="cell-output cell-output-stdout">
+<pre><code>🎯 Expected Value After 1 Coin Flip:
+=============================================
+Initial balance: $1,000
+Balance after heads (50% gain): $1,500.0
+Balance after tails (40% loss): $600.0
+
+Expected value = 0.5 × $1,500.0 + 0.5 × $600.0
+Expected value = $750 + $300
+Expected value = $1,050
+
+Expected return per flip: 5.0%
+
+🎲 Verification with 10,000 single-flip simulations:
+Simulated expected value: $1,053.33
+Difference from theoretical: $3.33</code></pre>
+</div>
+</div>
+<p><em>This analysis demonstrates the power of Monte Carlo simulation in understanding complex financial scenarios. While the mathematical expected value suggests this could be profitable, the simulation reveals the significant risks and variability that make this strategy unsuitable for most investors.</em></p>
 </section>
 </section>
 
