@@ -143,16 +143,18 @@ print(f"Probability of ending with >$10,000: {(results > 10000).mean():.1%}")
 #| label: visualizations
 fig, axes = plt.subplots(2, 2, figsize=(15, 12))
 
-# 1. Distribution of final balances
-axes[0,0].hist(results, bins=50, alpha=0.7, color='skyblue', edgecolor='black')
+# 1. Distribution of final balances (focused around initial balance)
+axes[0,0].hist(results, bins=100, alpha=0.7, color='skyblue', edgecolor='black')
 axes[0,0].axvline(mean_final, color='red', linestyle='--', linewidth=2, label=f'Mean: ${mean_final:,.0f}')
 axes[0,0].axvline(median_final, color='green', linestyle='--', linewidth=2, label=f'Median: ${median_final:,.0f}')
 axes[0,0].axvline(INITIAL_BALANCE, color='orange', linestyle='-', linewidth=2, label=f'Initial: ${INITIAL_BALANCE:,}')
 axes[0,0].set_xlabel('Final Balance ($)')
 axes[0,0].set_ylabel('Frequency')
-axes[0,0].set_title('Distribution of Final Balances')
+axes[0,0].set_title('Distribution of Final Balances (Focused View)')
 axes[0,0].legend()
 axes[0,0].set_xscale('log')
+# Focus on range around initial balance while showing all data
+axes[0,0].set_xlim([INITIAL_BALANCE * 0.1, INITIAL_BALANCE * 100])
 
 # 2. Cumulative probability
 sorted_results = np.sort(results)
